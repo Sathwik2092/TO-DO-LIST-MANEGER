@@ -1,0 +1,149 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
+
+class Task {
+    private String title;
+    private boolean isCompleted;
+
+    public Task(String title) {
+        this.title = title;
+        this.isCompleted = false;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public boolean isCompleted() {
+        return isCompleted;
+    }
+
+    public void markCompleted() {
+        this.isCompleted = true;
+    }
+
+    @Override
+    public String toString() {
+        return isCompleted ? title + " ✓" : title;
+    }
+}
+
+public class ToDoListManager {
+
+    private JFrame frame;
+    private DefaultListModel<Task> taskListModel;
+    private JList<Task> taskList;
+    private JTextField taskInput;
+    private ArrayList<Task> tasks = new ArrayList<>();
+
+    public ToDoListManager() {
+        frame = new JFrame("To-Do List Manager");
+        frame.setSize(400, 500);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLayout(new BorderLayout());
+
+        // TOP PANEL
+        JPanel topPanel = new JPanel(new FlowLayout());
+        taskInput = new JTextField(20);
+        JButton addButton = new JButton("Add Task");
+
+        topPanel.add(taskInput);
+        topPanel.add(addButton);
+
+        // LIST MODEL + JLIST
+        taskListModel = new DefaultListModel<>();
+        taskList = new JList<>(taskListModel);
+        taskList.setFont(new Font("Arial", Font.PLAIN, 16));
+
+        // CUSTOM RENDERER TO SHOW COMPLETED TASKS IN GRAY
+        taskList.setCellRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(
+                    JList<?> list, Object value, int index,
+                    boolean isSelected, boolean cellHasFocus) {
+
+                Component c = super.getListCellRendererComponent(
+                        list, value, index, isSelected, cellHasFocus);
+
+                Task task = (Task) value;
+
+                if (task.isCompleted()) {
+                    c.setForeground(Color.GRAY);     // Completed = gray text
+                } else {
+                    c.setForeground(Color.BLACK);
+                }
+
+                return c;
+            }
+        });
+
+        JScrollPane scrollPane = new JScrollPane(taskList);
+
+        // BOTTOM BUTTONS
+        JPanel bottomPanel = new JPanel(new GridLayout(1, 2));
+        JButton deleteButton = new JButton("Delete");
+        JButton completeButton = new JButton("Complete");
+
+        bottomPanel.add(deleteButton);
+        bottomPanel.add(completeButton);
+
+        frame.add(topPanel, BorderLayout.NORTH);
+        frame.add(scrollPane, BorderLayout.CENTER);
+        frame.add(bottomPanel, BorderLayout.SOUTH);
+
+        frame.setVisible(true);
+
+        // ADD TASK
+        addButton.addActionListener(e -> addTask());
+
+        // DELETE TASK
+        deleteButton.addActionListener(e -> deleteTask());
+
+        // MARK COMPLETE
+        completeButton.addActionListener(e -> markTaskComplete());
+    }
+
+    private void addTask() {
+        String text = taskInput.getText().trim();
+        if (!text.isEmpty()) {
+            Task newTask = new Task(text);
+            tasks.add(newTask);
+            taskListModel.addElement(newTask);
+            taskInput.setText("");
+        } else {
+            JOptionPane.showMessageDialog(frame, "Please enter a task!");
+        }
+    }
+
+    private void deleteTask() {
+        int selected = taskList.getSelectedIndex();
+        if (selected != -1) {
+            tasks.remove(selected);
+            taskListModel.remove(selected);
+        } else {
+            JOptionPane.showMessageDialog(frame, "Select a task to delete!");
+        }
+    }
+
+    private void markTaskComplete() {
+        int selected = taskList.getSelectedIndex();
+        if (selected != -1) {
+            Task task = tasks.get(selected);
+
+            if (!task.isCompleted()) {
+                task.markCompleted();
+                taskList.repaint();
+            } else {
+                JOptionPane.showMessageDialog(frame, "Task already completed!");
+            }
+        } else {
+            JOptionPane.showMessageDialog(frame, "Select a task to complete!");
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(ToDoListManager::new);
+    }
+}
